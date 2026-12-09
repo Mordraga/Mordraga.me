@@ -271,69 +271,60 @@
     // free timezone conversion.
 
     var schedule = [
-      { day: 'Sunday', time: '7 PM', topic: 'Devil\'s Advocate' },
-      { day: 'Monday', time: '9 PM', topic: 'Lobotomy Corporation' },
-      { day: 'Wednesday', time: '7 PM', topic: 'Yakuza 0' },
-      { day: 'Thursday', time: '7 PM', topic: 'D&D / GregTech (alternating)' },
-      { day: 'Saturday', time: '9 PM', topic: 'Crypt Community Day~!' }
+      { day: 'Monday', start: '7 PM', end: '11 PM' },
+      { day: 'Thursday', start: '7 PM', end: '11 PM' },
+      { day: 'Saturday', start: '7 PM', end: '11 PM' }
     ];
 
-    // Populate the schedule strip dynamically and insert local time conversion + timezone name.
+    // Show the schedule in Eastern Time and convert it for each visitor.
     var scheduleDaysContainer = document.getElementById('schedule-days');
-    scheduleDaysContainer.innerHTML = ''; // Clear existing content
+    scheduleDaysContainer.innerHTML = '';
     for (var i = 0; i < schedule.length; i++) {
       var day = schedule[i];
       var dayDiv = document.createElement('div');
       dayDiv.className = 'schedule-day';
-      dayDiv.innerHTML = '<span class="schedule-wrapper"><span class="schedule-day-name">' + day.day + ' · ' + (day.time || 'No Stream') + '</span>' +
-                        '<span class="schedule-day-time">' + (convertToLocalTime(day.time) || 'No Stream') + '</span>' +
-                        '<span class="schedule-day-topic">' + (day.topic || 'No Stream') + '</span></span>';
+      dayDiv.innerHTML = '<span class="schedule-wrapper"><span class="schedule-day-name">' +
+                        day.day + ' · ' + day.start + '–' + day.end + ' ET</span>' +
+                        '<span class="schedule-day-time">Your time: ' +
+                        convertToLocalTime(day.start, day.end) +
+                        '</span></span>';
       scheduleDaysContainer.appendChild(dayDiv);
     }
 
-  // Schedule is authored in Eastern Time.
-  // Convert it to the viewer's local timezone.
-  function convertToLocalTime(timeStr) {
-    if (!timeStr) return;
+    function convertToLocalTime(startStr, endStr) {
+      function easternDateAt(timeStr) {
+        var parts = timeStr.split(' ');
+        var hours = parseInt(parts[0], 10);
+        var period = parts[1];
 
-    var parts = timeStr.split(' ');
-    var hours = parseInt(parts[0]);
-    var period = parts[1];
+        if (period === 'PM' && hours !== 12) hours += 12;
+        if (period === 'AM' && hours === 12) hours = 0;
 
-    if (period === 'PM' && hours !== 12) hours += 12;
-    if (period === 'AM' && hours === 12) hours = 0;
+        var easternNow = new Date().toLocaleDateString('en-CA', {
+          timeZone: 'America/New_York'
+        });
 
-    // Build today's Eastern date string.
-    var easternNow = new Date().toLocaleDateString('en-CA', {
-      timeZone: 'America/New_York'
-    });
+        var offset = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'America/New_York',
+          timeZoneName: 'longOffset'
+        }).formatToParts(new Date())
+          .find(function (part) {
+            return part.type === 'timeZoneName';
+          }).value.replace('GMT', '');
 
-    // Get Eastern's UTC offset for that date.
-    var formatter = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'America/New_York',
-      timeZoneName: 'longOffset'
-    });
+        var paddedHour = String(hours).padStart(2, '0');
+        return new Date(easternNow + 'T' + paddedHour + ':00:00' + offset);
+      }
 
-    var offset = formatter
-      .formatToParts(new Date())
-      .find(function (part) {
-        return part.type === 'timeZoneName';
-      })
-      .value
-      .replace('GMT', '');
-
-    var paddedHour = String(hours).padStart(2, '0');
-
-    var easternDate = new Date(
-      easternNow + 'T' + paddedHour + ':00:00' + offset
-    );
-
-    return easternDate.toLocaleTimeString([], {
+      var localFormatter = new Intl.DateTimeFormat([], {
         hour: 'numeric',
         minute: '2-digit',
         timeZoneName: 'short'
       });
-  }
+
+      return localFormatter.format(easternDateAt(startStr)) +
+             ' – ' + localFormatter.format(easternDateAt(endStr));
+    }
 
     // Schedule strip: highlight current day
     var scheduleDays = document.getElementById('schedule-days');
