@@ -118,7 +118,45 @@
         <span class="badge badge-accent">18+ Channels</span>
         <span class="badge">Memes &amp; Chaos</span>
       </div>
-      <a href="https://discord.gg/HCCFcYRJjY" class="btn btn-ghost">✦ Join The Crypt</a>
+      <div class="discord-invite">
+        <img src="https://cdn.discordapp.com/icons/1457890308783083655/c5922d5cb5629c8a0ab2a3c609061fde.png?size=128"
+             alt="" width="56" height="56" loading="lazy" onerror="this.hidden = true">
+        <div>
+          <strong>Mordraga’s Crypt</strong>
+          <small>Discord server</small>
+        </div>
+        <a href="https://discord.gg/HCCFcYRJjY">Join Discord</a>
+      </div>
+      <script>
+        (async () => {
+          const card = document.querySelector('.discord-invite');
+          const guild = '1457890308783083655';
+          try {
+            const response = await fetch(`https://discord.com/api/guilds/${guild}/widget.json`);
+            if (!response.ok) throw new Error('Widget unavailable');
+            const widget = await response.json();
+            if (!Number.isInteger(widget.presence_count)) throw new Error('Missing count');
+            card.querySelector('small').textContent = `${widget.presence_count} online`;
+            if (widget.instant_invite?.startsWith('https://discord.gg/')) {
+              card.querySelector('a').href = widget.instant_invite;
+            }
+          } catch {
+            // Discord can disable widgets independently of server invites.
+            try {
+              const response = await fetch('https://discord.com/api/v10/invites/HCCFcYRJjY?with_counts=true');
+              if (!response.ok) return;
+              const invite = await response.json();
+              if (invite.guild?.id !== guild) return;
+              const { approximate_presence_count: online, approximate_member_count: members } = invite;
+              if (Number.isInteger(online) && Number.isInteger(members)) {
+                card.querySelector('small').textContent = `${online} online · ${members} members`;
+              }
+            } catch {
+              // The static invite still works without live counts.
+            }
+          }
+        })();
+      </script>
     </div>
   </section>
 

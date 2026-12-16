@@ -326,7 +326,7 @@
             class="reference-card-frame"
             title="Mordraga Boundaries &amp; Consent Card"
           ></iframe>
-          <button id="download-boundaries-btn" class="btn btn-gold">⬇ Save Boundaries Card</button>
+          <a id="download-boundaries-btn" class="btn btn-gold" href="../cards/exports/mordraga-boundaries.png" download>⬇ Save Boundaries Card</a>
         </div>
 
       </div>
@@ -362,10 +362,12 @@
       var tframe = document.getElementById('tech-frame');
 
       function autoSize(frame) {
-        frame.addEventListener('load', function () {
+        function resize() {
           var card = frame.contentDocument.querySelector('.card');
           if (card) frame.style.height = (card.scrollHeight + 16) + 'px';
-        });
+        }
+        frame.addEventListener('load', resize);
+        resize();
       }
 
       autoSize(bFrame);
@@ -384,10 +386,6 @@
         });
       }
 
-      document.getElementById('download-boundaries-btn').addEventListener('click', function () {
-        downloadCard(bFrame, 'mordraga-boundaries.png');
-      });
-
       document.getElementById('download-fansly-btn').addEventListener('click', function () {
         downloadCard(fFrame, 'mordraga-fansly.png');
       });
@@ -397,14 +395,13 @@
       });
 
       document.getElementById('download-all-btn').addEventListener('click', function () {
-        downloadCard(bFrame, 'mordraga-boundaries.png', function () {
-          setTimeout(function () {
-            downloadCard(fFrame, 'mordraga-fansly.png');
-          }, 300);
-          setTimeout(function () {
-            downloadCard(tframe, 'mordraga-tech.png');
-          }, 600);
-        });
+        document.getElementById('download-boundaries-btn').click();
+        setTimeout(function () {
+          downloadCard(fFrame, 'mordraga-fansly.png');
+        }, 300);
+        setTimeout(function () {
+          downloadCard(tframe, 'mordraga-tech.png');
+        }, 600);
       });
     })();
 
@@ -425,6 +422,7 @@
         iframe.addEventListener('load', function () {
           setTimeout(measure, 0); // let autoSize run first
         });
+        measure();
       }
 
       function expand() { if (fullHeight) card.style.maxHeight = fullHeight + 'px'; }

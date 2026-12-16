@@ -2,403 +2,121 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-  <title>Mordraga — Boundaries</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mordraga — Boundaries &amp; Consent</title>
+  <link rel="stylesheet" href="card-base.css">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&display=swap');
-
-    :root {
-      --black:    #080808;
-      --deep:     #0f0d0f;
-      --surface:  #141014;
-      --border:   #2a1f2a;
-      --accent:   #8b1a1a;
-      --accent-dim: #5c1212;
-      --gold:     #c9a84c;
-      --gold-dim: #8a6e2e;
-      --text:     #d4c9d4;
-      --text-dim: #7a6d7a;
-      --yes-text: #7fc97f;
-      --no-text:  #c97f7f;
-      --dom-text: #8b0000;
-      --sub-text: #4a0e4e;
-    }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    html, body {
-      height: 100%;
-      background: var(--black);
-    }
-
     body {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Cormorant Garamond', serif;
-      font-weight: 300;
-      color: var(--text);
-      padding: 0.5rem;
+      display: block;
+      height: auto;
+      padding: 0;
+      font-weight: 400;
     }
 
     .card {
-      width: 100%;
-      max-width: 400px;
-      background: var(--deep);
-      border: 1px solid var(--border);
-      position: relative;
-      overflow: hidden;
+      --gold: #d8b761;
+      --text-dim: #b2a2b2;
+      --yes-text: #a2d69e;
+      --no-text: #eda4a4;
+      container-type: inline-size;
+      max-width: 1650px;
+      margin-inline: auto;
     }
 
-    .card::before,
-    .card::after {
-      content: '';
-      position: absolute;
-      left: 0; right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--accent), var(--gold), var(--accent), transparent);
-      z-index: 2;
-    }
-    .card::before { top: 0; }
-    .card::after  { bottom: 0; }
+    header { padding: 16px; }
+    h1 { font-size: clamp(25px, 5cqw, 82px); }
+    .sigil { color: var(--no-text); }
+    .subtitle { font-size: clamp(12px, 1.65cqw, 27px); }
+    footer { font-size: clamp(10px, 1.35cqw, 22px); }
 
-    header {
-      text-align: center;
-      padding: 0.8rem 1rem 0.6rem;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
-    }
-
-    .sigil {
-      font-size: 1rem;
-      color: var(--accent);
-      letter-spacing: 0.4em;
-      margin-bottom: 0.2rem;
-    }
-
-    h1 {
-      font-family: 'Cinzel Decorative', serif;
-      font-size: 1.2rem;
-      color: var(--gold);
-      letter-spacing: 0.08em;
-    }
-
-    .subtitle {
-      font-size: 0.65rem;
-      color: var(--text-dim);
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      font-style: italic;
-      margin-top: 0.1rem;
-    }
-
-    .url {
-      font-size: 0.7rem;
-      color: var(--accent);
-      letter-spacing: 0.05em;
-      margin-top: 0.3rem;
-      font-style: italic;
-    }
-
-    footer {
-      text-align: center;
-      padding: 0.4rem;
-      font-size: 0.6rem;
-      color: var(--text-dim);
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      background: var(--surface);
-    }
-
-    .card-h2 {
-      font-family: 'Cinzel Decorative', serif;
-      font-size: 0.55rem;
-      letter-spacing: 0.25em;
-      text-transform: uppercase;
-      margin-bottom: 0.4rem;
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .card-h2::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: var(--border);
-    }
-
-    .card-h2--gold { color: var(--gold); }
-    .card-h2--dim  { color: var(--text-dim); }
-    .card-h2--yes  { color: var(--yes-text); }
-    .card-h2--no   { color: var(--no-text); }
-    .card-h2--red  { color: var(--accent); }
-  </style>
-  <style>
-    /* SAFEWORDS */
-    .safewords {
-      display: flex;
-      justify-content: center;
-      gap: 0.8rem;
-      padding: 0.5rem 1rem;
-      background: #0a080a;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .sw {
-      font-size: 0.7rem;
-      letter-spacing: 0.05em;
-      display: flex;
-      align-items: center;
-      gap: 0.3rem;
-      font-style: italic;
-    }
-
-    .sw .dot { font-size: 0.85rem; line-height: 1; }
-    .sw.green .dot { color: #4caf50; }
-    .sw.yellow .dot { color: #ffc107; }
-    .sw.red .dot { color: #f44336; }
-    .sw.green { color: #7fc97f; }
-    .sw.yellow { color: #c9a84c; }
-    .sw.red { color: #c97f7f; }
-
-    /* BDSM BADGES */
-    .bdsm-bar {
-      display: flex;
-      flex-direction: row;
-      
-      padding: 0.5rem 0.8rem;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
-    }
-
-    .bdsm-label {
-      font-family: 'Cinzel Decorative', serif;
-      font-size: 0.5rem;
-      color: var(--text-dim);
-      letter-spacing: 0.25em;
-      text-transform: uppercase;
-      margin-bottom: 0.4rem;
-    }
-
-    .badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.3rem;
-    }
-
-    .badge {
-      font-size: 0.68rem;
-      padding: 0.15rem 0.5rem;
-      border: 1px solid var(--gold-dim);
-      color: var(--gold);
-      font-style: italic;
-    }
-
-    /* COLUMNS */
-    .columns {
+    .content,
+    .column,
+    .roles,
+    .details {
       display: grid;
-      grid-template-columns: 2fr 2fr;
-      gap: 0;
-      border-bottom: 1px solid var(--border);
+      gap: 14px;
     }
 
-    .col {
-      padding: 0.6rem 0.8rem;
+    .content { padding: 14px; }
+    .column { align-content: start; }
+    section {
+      padding: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
     }
 
-    .col:first-child {
-      border-right: 1px solid var(--border);
-    }
-
-    .col h2 {
+    h2, h3 {
       font-family: 'Cinzel Decorative', serif;
-      font-size: 0.5rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      margin-bottom: 0.45rem;
-      display: flex;
-      align-items: center;
-      gap: 0.3rem;
-    }
-
-    .col h2::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: var(--border);
-    }
-
-    .yes-header { color: var(--yes-text); }
-    .no-header { color: var(--no-text); }
-    .both-header { color: var(--accent); }
-    .sub-header { color: var(--sub-text); }
-    .dom-header { color: var(--dom-text); }
-
-    .both-col {
-      grid-column: 1 / -1;
-      border-top: 1px solid var(--border);
-    }
-
-    ul {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-      padding-bottom: 0.4rem;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 0.4rem;
-    }
-
-    .col:last-child{
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 0.4rem;
-    }
-
-    li {
-      font-size: 0.78rem;
-      padding: 0.2rem 0.4rem 0.2rem 0.8rem;
-      line-height: 1.3;
-      position: relative;
-    }
-
-    h3 {
-      font-family: 'Cinzel Decorative', serif;
-      font-size: 0.45rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      margin-bottom: 0.3rem;
-    }
-
-    li::before {
-      content: '·';
-      position: absolute;
-      left: 0.15rem;
-      font-size: 1rem;
-      line-height: 1;
-      top: 0.1rem;
-    }
-
-    .yes-col li { background: #0d1a0d; color: var(--yes-text); }
-    .yes-col li::before { color: var(--yes-text); }
-    .no-col li { background: #1a0a0a; color: var(--no-text); }
-    .no-col li::before { color: var(--no-text); }
-
-    /* YELLOW NOTE */
-    .yellow-note {
-      padding: 0.4rem 0.8rem;
-      border-bottom: 1px solid var(--border);
-      background: #0f0d08;
-      font-size: 0.72rem;
-      color: #c9a84c;
-      font-style: italic;
-      text-align: center;
-      letter-spacing: 0.03em;
-    }
-
-    /* DM */
-    .dm-section {
-      padding: 0.5rem 0.8rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .dm-section h2 {
-      font-family: 'Cinzel Decorative', serif;
-      font-size: 0.5rem;
       color: var(--gold);
-      letter-spacing: 0.25em;
-      text-transform: uppercase;
-      margin-bottom: 0.3rem;
+      line-height: 1.25;
     }
 
-    .dm-section p {
-      font-size: 0.78rem;
-      color: var(--text);
-      font-style: italic;
-      line-height: 1.5;
-    }
+    h2 { font-size: 15px; margin-bottom: 8px; }
+    h3 { font-size: 12px; margin-block: 12px 4px; }
+    p, li { font-size: 17px; line-height: 1.25; }
+    ul { padding-left: 1.15em; }
+    li + li { margin-top: 0.12em; }
 
+    .signals {
+      list-style: none;
+      padding: 0;
+      margin-bottom: 10px;
+    }
+    .signals li { display: flex; align-items: center; gap: 0.4em; }
+    .green { color: var(--yes-text); }
+    .yellow, .ask { color: var(--gold); }
+    .red, .limits h2 { color: var(--no-text); }
+    .ask { margin-top: 0.45em; font-weight: 600; }
+    .limits { border-color: #63373e; background: #1c1116; }
+    .limits ul { columns: 2; column-gap: 1.4em; }
+    .limits li { break-inside: avoid; }
+
+    @media (min-width: 850px) {
+      .card {
+        aspect-ratio: 11 / 8;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+      }
+      .card::before, .card::after { height: 4px; }
+      header { padding: 0.9cqw; }
+      .sigil { font-size: 1.5cqw; }
+      footer { padding: 0.8cqw; border-top: 1px solid var(--border); }
+      .content, .column, .roles, .details { gap: 1.2cqw; }
+      .content { grid-template-columns: 4fr 7fr; padding: 1.45cqw 2.5cqw; }
+      .column { align-content: stretch; }
+      .column:first-child { grid-template-rows: auto auto 1fr; }
+      .column:last-child { grid-template-rows: auto 1fr; }
+      .roles, .details { grid-template-columns: 1fr 1fr; }
+      section { padding: 1.15cqw; }
+      h2 { font-size: 1.45cqw; margin-bottom: 0.6cqw; }
+      h3 { font-size: 1.2cqw; margin-block: 0.75cqw 0.3cqw; }
+      p, li { font-size: 2cqw; }
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-
+  <article class="card">
     <header>
-      <div class="sigil">⸸ ✦ ⸸</div>
+      <div class="sigil" aria-hidden="true">⸸ ✦ ⸸</div>
       <h1>Mordraga</h1>
-      <div class="subtitle">Boundaries & Consent Card</div>
+      <div class="subtitle">Boundaries &amp; Consent</div>
     </header>
 
-    <div class="safewords">
-      <span class="sw green"><span class="dot">●</span> "Green Light"</span>
-      <span class="sw yellow"><span class="dot">●</span> "Yellow Light/Pause"</span>
-      <span class="sw red"><span class="dot">●</span> "Receipt"</span>
-      <span class="sw green"><span class="dot">●</span>CNC Aware. Negiotiate first.</span>
-    </div>
-
-    <div class="bdsm-bar">
-      <div class="bdsm-label">Who You're Dealing With</div>
-      <div class="badges">
-        <span class="badge">Switch</span>
-        <span class="badge">Exhibitionist</span>
-        <span class="badge">Masochist (Blood play centric)</span>
-        <span class="badge">Sadist (Blood play centric)</span>
-        <span class="badge">Rigger / Rope Bunny</span>
-        <span class="badge">Brat Tamer</span>
-      </div>
-    </div>
-
-    <div class="columns">
-      <div class="col sub-col">
-        <h2 class="sub-header">✦ What I'm like when subbing ✦</h2>
-        <ul>
-          <li>Earned Praise</li>
-          <li>Brat</li>
-          <li>Temperature Play (Wax, Ice)</li>
-          <li>Rope Bondage</li>
-          <li>Verbal Degradation</li>
-        </ul>
-        <div class="sub-col">
-          <h3 class="sub-header">Pet Names</h3>
-          <ul>
-            <li>Baby</li>
-            <li>Kitten</li>
-            <li>Puppy</li>
-            <li>Princess</li>
+    <div class="content">
+      <div class="column">
+        <section>
+          <h2>Safewords</h2>
+          <ul class="signals">
+            <li class="green"><span aria-hidden="true">●</span> “Green Light”</li>
+            <li class="yellow"><span aria-hidden="true">●</span> “Yellow Light/Pause”</li>
+            <li class="red"><span aria-hidden="true">●</span> “Receipt” (Red Light)</li>
           </ul>
-        </div>
-      </div>
-      <div class="col dom-col">
-        <h2 class="dom-header">✦ What I'm like when domming ✦</h2>
-        <ul>
-          <li>Overstimulation Play</li>
-          <li>Soft Dom</li>
-          <li>Sadism (Blood play centric)</li>
-          <li>Rope Bondage</li>
-          <li>Edging</li>
-        </ul>
-        <h3 class="dom-header">Pet Names</h3>
-        <ul>
-          <li>Master</li>
-          <li>Mistress</li>
-          <li>Goddess</li>
-          <li>Mommy</li>
+          <p>CNC aware. Negotiate first.</p>
+          <p class="ask">Anything outside this card — yellow light first. Always ask.</p>
+        </section>
 
-      </div>
-
-      <div class ="col both-col">
-        <h2 class = "both-header">✦ Things I like for both ✦</h2>
-        <div>
-          <ul>
-            <li>Impact Play (Biting, Scratching, etc.)</li>
-            <li>Rough Play (Hair Pulling, Choking, etc.)</li>
-            <li>Rope Bondage</li>
-            <li>Overstimulation Play</li>
-          </ul>
-        </div>
-      </div>
-        <div class ="col no-col, both-col">
-          <h2 class="no-header">✦ Hard Limits (Instant Red Light) ✦</h2>
+        <section class="limits">
+          <h2>Hard Limits · Instant Red Light</h2>
           <ul>
             <li>Scat</li>
             <li>Watersports</li>
@@ -408,21 +126,69 @@
             <li>Pregnancy Play</li>
             <li>Medical Play</li>
           </ul>
+        </section>
+
+        <section>
+          <h2>DM Policy</h2>
+          <p>DMs are open. I do what I want. Sometimes free, sometimes not — I decide based on vibes. Don't push it.</p>
+        </section>
+      </div>
+
+      <div class="column">
+        <div class="roles">
+          <section>
+            <h2>When I Sub</h2>
+            <ul>
+              <li>Earned Praise</li>
+              <li>Brat</li>
+              <li>Temperature Play (Wax, Ice)</li>
+              <li>Rope Bondage</li>
+              <li>Verbal Degradation</li>
+            </ul>
+            <h3>Pet Names</h3>
+            <p>Baby · Kitten · Puppy · Princess</p>
+          </section>
+          <section>
+            <h2>When I Dom</h2>
+            <ul>
+              <li>Overstimulation Play</li>
+              <li>Soft Dom</li>
+              <li>Sadism (Blood play centric)</li>
+              <li>Rope Bondage</li>
+              <li>Edging</li>
+            </ul>
+            <h3>Pet Names</h3>
+            <p>Master · Mistress · Goddess · Mommy</p>
+          </section>
         </div>
 
-    </div>
+        <div class="details">
+          <section>
+            <h2>In Either Role</h2>
+            <ul>
+              <li>Impact Play (Biting, Scratching, etc.)</li>
+              <li>Rough Play (Hair Pulling, Choking, etc.)</li>
+              <li>Rope Bondage</li>
+              <li>Overstimulation Play</li>
+            </ul>
+          </section>
 
-    <div class="yellow-note">
-      🟡 Anything outside this card — yellow light first. Always ask.
-    </div>
-
-    <div class="dm-section">
-      <h2>⸸ DM Policy</h2>
-      <p>DMs are open. I do what I want. Sometimes free, sometimes not — I decide based on vibes. Don't push it.</p>
+          <section>
+            <h2>Who You're Dealing With</h2>
+            <ul>
+              <li>Switch</li>
+              <li>Exhibitionist</li>
+              <li>Masochist (Blood play centric)</li>
+              <li>Sadist (Blood play centric)</li>
+              <li>Rigger / Rope Bunny</li>
+              <li>Brat Tamer</li>
+            </ul>
+          </section>
+        </div>
+      </div>
     </div>
 
     <footer>The Crypt · @Mordraga0 · she/they</footer>
-
-  </div>
+  </article>
 </body>
 </html>
