@@ -87,32 +87,52 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 1rem;
-  max-width: 440px;
+  max-width: 500px;
   margin: auto;
   padding: 1.25rem;
-  background: #202127;
-  border: 1px solid #5865f255;
-  border-radius: 12px;
-  color: white;
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border2);
   text-align: left;
-  font: 1rem/1.5 system-ui, sans-serif;
 }
 
-.discord-invite img { border-radius: 30%; }
-.discord-invite div { flex: 1 0 auto; }
-.discord-invite small { display: block; color: #c4c7d2; }
-.discord-invite a {
-  flex: 1 0 auto;
-  padding: 0.65rem 1rem;
-  border-radius: 6px;
-  background: #4955d5;
-  color: white;
-  font-weight: 600;
-  text-align: center;
-  text-decoration: none;
+.discord-invite::before {
+  content: "";
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), var(--gold), var(--accent), transparent);
 }
 
-.discord-invite a:hover { background: #3944bc; }
+.discord-invite img {
+  border-radius: 50%;
+  outline: 1px solid var(--gold-dim);
+  outline-offset: 3px;
+}
+
+.discord-invite div { flex: 1 1 10rem; }
+.discord-invite strong {
+  color: var(--gold-pale);
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+}
+
+.discord-invite small {
+  display: block;
+  color: var(--text);
+  font-size: 1rem;
+  font-style: italic;
+}
+
+.discord-invite .btn { text-align: center; }
+.discord-invite .btn:focus-visible { outline: 2px solid var(--gold-pale); outline-offset: 3px; }
+
+@media (max-width: 520px) {
+  .discord-invite { justify-content: center; }
+  .discord-invite div { flex-basis: auto; flex-grow: 0; text-align: center; }
+  .discord-invite .btn { width: 100%; }
+}
+
 .discord-section h2     { margin-bottom: 0.75rem; }
 
 .discord-section p {
